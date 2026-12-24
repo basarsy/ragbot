@@ -2,8 +2,9 @@
 
 A small proof of concept: upload a PDF, ask questions, and get answers based only on that document. The source text and page numbers are shown under each answer.
 
-*Demo GIF coming soon.*
-<!-- When docs/demo.gif exists, replace the line above with: ![Demo](docs/demo.gif) -->
+![Demo: one question answered with its source text, and one that the document does not answer](docs/demo.gif)
+
+*Recorded with a free local model (`gemma3:4b` through Ollama), and shortened to skip waiting time.*
 
 ## How it works
 
@@ -34,7 +35,7 @@ LangChain provides the text splitter, the document type and the OpenAI wrappers.
 
 ## Setup on Windows
 
-You need Python 3.12 and an [OpenAI API key](https://platform.openai.com/api-keys) with credit. In PowerShell, from the project folder:
+You need Python 3.12 and either an [OpenAI API key](https://platform.openai.com/api-keys) with credit or [Ollama](#run-it-free-with-ollama). In PowerShell, from the project folder:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -44,6 +45,26 @@ notepad .env
 ```
 
 Put your key after `OPENAI_API_KEY=` and save. The chat and embedding models can be changed in the same file.
+
+### Run it free with Ollama
+
+[Ollama](https://ollama.com) runs models on your own computer and offers the same kind of API as OpenAI, so the code does not change. Install it and download two models (about 3.7 GB):
+
+```powershell
+ollama pull gemma3:4b
+ollama pull nomic-embed-text
+```
+
+Then use these values in `.env`:
+
+```
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+CHAT_MODEL=gemma3:4b
+EMBEDDING_MODEL=nomic-embed-text
+```
+
+The key is not checked, but it cannot be empty. The first question is slow while the model loads.
 
 ## Run
 
@@ -72,5 +93,6 @@ Run the tests:
 - Only 4 chunks are used per question. Questions about the whole document, such as "summarize this", get incomplete answers.
 - The model can still make mistakes. Check the source text under the answer.
 - PDF text is sent as data, separate from the instructions. This lowers the risk of prompt injection but does not remove it.
-- The PDF text and questions are sent to OpenAI. Do not upload confidential documents.
+- With OpenAI, the PDF text and questions are sent to its servers, so do not upload confidential documents. With Ollama on your own computer, they stay there.
+- Small local models are less reliable than larger ones. For example, `gemma3:4b` sometimes gives a correct answer and then adds that it could not find one.
 - One PDF at a time. The index is lost when the page is reloaded.
