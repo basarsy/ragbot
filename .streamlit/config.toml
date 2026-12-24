@@ -1,0 +1,6 @@
+[server]
+# Only this computer can open the app. Streamlit's default is the whole network,
+# which would let others use your OpenAI key.
+address = "localhost"
+# Skip the email question that Streamlit asks on first start.
+showEmailPrompt = false
